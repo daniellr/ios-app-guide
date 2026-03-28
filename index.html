@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía: Apps iOS con Claude + Figma</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #1a1a1f;
+    --surface2: #222228;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e6f0;
+    --muted: #7a7892;
+    --accent: #7c6af7;
+    --accent2: #5ba4f5;
+    --accent3: #4ecdc4;
+    --accent4: #f7a35c;
+    --accent5: #e8609a;
+    --tag-bg: rgba(124,106,247,0.12);
+    --tag-text: #a89bf9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* HEADER */
+  header {
+    padding: 80px 0 60px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse 800px 400px at 50% -100px, rgba(124,106,247,0.15), transparent);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border: 1px solid rgba(124,106,247,0.25);
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  h1 strong { font-weight: 600; color: #fff; }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 560px;
+    margin: 0 auto 36px;
+    line-height: 1.7;
+  }
+
+  .header-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .header-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* LAYOUT */
+  .container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  /* PROGRESS NAV */
+  .phase-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,15,17,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+
+  .phase-nav-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .phase-nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    font-family: inherit;
+  }
+
+  .nav-dot:hover { background: var(--surface); color: var(--text); }
+  .nav-dot.active { background: var(--surface2); color: var(--text); }
+
+  .nav-dot .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .nav-dot.active .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  /* PHASES */
+  .phases { padding: 64px 0; }
+
+  .phase {
+    margin-bottom: 80px;
+    scroll-margin-top: 64px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .phase-number {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .phase-title-block { flex: 1; }
+
+  .phase-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .phase h2 {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .phase-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  /* STEPS */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .step:hover { border-color: var(--border2); }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .step-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .step-title { font-size: 14px; font-weight: 500; flex: 1; }
+  .step-tools { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .tool-pill {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+
+  .step.open .chevron { transform: rotate(180deg); }
+
+  .step-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .step.open .step-body { display: block; }
+
+  .step-body-inner { padding-top: 16px; }
+
+  .step-desc {
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  /* PROMPTS */
+  .prompt-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .prompt-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .copy-btn {
+    font-size: 10px;
+    color: var(--accent2);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    letter-spacing: inherit;
+    padding: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: color 0.15s;
+  }
+
+  .copy-btn:hover { color: #fff; }
+
+  .prompt-text {
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #c8c4e8;
+    white-space: pre-wrap;
+  }
+
+  /* RESOURCES */
+  .resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .resource {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 13px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .resource:hover { background: var(--surface2); border-color: var(--border2); }
+
+  .resource-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .resource-name { font-weight: 500; font-size: 12.5px; }
+  .resource-type { font-size: 11px; color: var(--muted); }
+
+  /* CHECKLIST */
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+  }
+
+  .check-item:hover { background: var(--surface2); }
+  .check-item.done { color: var(--text); }
+  .check-item.done .checkmark { background: var(--accent); border-color: var(--accent); }
+  .check-item.done .checkmark::after { opacity: 1; }
+
+  .checkmark {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    flex-shrink: 0;
+    margin-top: 1px;
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .checkmark::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    width: 5px;
+    height: 8px;
+    border: 1.5px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  /* DIVIDER */
+  .phase-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border2), transparent);
+    margin: 48px 0;
+  }
+
+  /* COLOR THEMES PER PHASE */
+  .phase-1 .phase-number { background: rgba(124,106,247,0.15); color: var(--accent); }
+  .phase-1 .phase-label { color: var(--accent); }
+  .phase-2 .phase-number { background: rgba(91,164,245,0.12); color: var(--accent2); }
+  .phase-2 .phase-label { color: var(--accent2); }
+  .phase-3 .phase-number { background: rgba(78,205,196,0.12); color: var(--accent3); }
+  .phase-3 .phase-label { color: var(--accent3); }
+  .phase-4 .phase-number { background: rgba(247,163,92,0.12); color: var(--accent4); }
+  .phase-4 .phase-label { color: var(--accent4); }
+  .phase-5 .phase-number { background: rgba(232,96,154,0.15); color: var(--accent5); }
+  .phase-5 .phase-label { color: var(--accent5); }
+  .phase-4 .phase-number { background: rgba(247,163,92,0.12); color: var(--accent4); }
+  .phase-4 .phase-label { color: var(--accent4); }
+  .phase-5 .phase-number { background: rgba(232,96,154,0.15); color: var(--accent5); }
+  .phase-5 .phase-label { color: var(--accent5); }
+  .phase-6 .phase-number { background: rgba(124,106,247,0.15); color: var(--accent); }
+  .phase-6 .phase-label { color: var(--accent); }
+  .phase-7 .phase-number { background: rgba(78,205,196,0.12); color: var(--accent3); }
+  .phase-7 .phase-label { color: var(--accent3); }
+
+  .tp-purple { background: rgba(124,106,247,0.15); color: #a89bf9; }
+  .tp-blue { background: rgba(91,164,245,0.12); color: #8ac4ff; }
+  .tp-teal { background: rgba(78,205,196,0.12); color: #6ee5dd; }
+  .tp-amber { background: rgba(247,163,92,0.12); color: #f7b97e; }
+  .tp-pink { background: rgba(232,96,154,0.15); color: #f08ab6; }
+  .tp-green { background: rgba(75,181,67,0.12); color: #80d97a; }
+  .tp-red { background: rgba(232,83,83,0.12); color: #f09090; }
+
+  .si-purple { background: rgba(124,106,247,0.12); }
+  .si-blue { background: rgba(91,164,245,0.1); }
+  .si-teal { background: rgba(78,205,196,0.1); }
+  .si-amber { background: rgba(247,163,92,0.1); }
+  .si-pink { background: rgba(232,96,154,0.12); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 0;
+    text-align: center;
+  }
+
+  footer p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  /* NOTE BOX */
+  .note {
+    background: rgba(91,164,245,0.06);
+    border: 1px solid rgba(91,164,245,0.15);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #8ac4ff;
+    line-height: 1.6;
+  }
+
+  .note strong { color: #b3d9ff; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 28px; }
+    .phase h2 { font-size: 20px; }
+    .resources { grid-template-columns: 1fr; }
+    .phase-header { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="badge">✦ Guía Completa de Producción</div>
+    <h1>De idea a App Store<br><strong>con Claude + Figma</strong></h1>
+    <p class="subtitle">Un pipeline completo para crear apps iOS usando IA, desde el concepto inicial hasta la aprobación en el App Store.</p>
+    <div class="header-meta">
+      <span>📱 iOS / Swift</span>
+      <span>·</span>
+      <span>🎨 Figma Make</span>
+      <span>·</span>
+      <span>🤖 Claude AI</span>
+      <span>·</span>
+      <span>⏱ 7 Fases</span>
+    </div>
+    <div style="max-width:400px;margin:24px auto 0;">
+      <div class="progress-bar"><div class="progress-fill" id="globalProgress"></div></div>
+      <div class="progress-label" id="progressLabel">0 de 0 tareas completadas</div>
+    </div>
+  </div>
+</header>
+
+<nav class="phase-nav">
+  <div class="phase-nav-inner">
+    <button class="nav-dot active" onclick="scrollToPhase('phase1')"><span class="dot"></span>Research & Concepto</button>
+    <button class="nav-dot" onclick="scrollToPhase('phase2')"><span class="dot"></span>Diseño</button>
+    <button class="nav-dot" onclick="scrollToPhase('phase3')"><span class="dot"></span>Specs & IA</button>
+    <button class="nav-dot" onclick="scrollToPhase('phase4')"><span class="dot"></span>Analytics</button>
+    <button class="nav-dot" onclick="scrollToPhase('phase5')"><span class="dot"></span>Assets</button>
+    <button class="nav-dot" onclick="scrollToPhase('phase6')"><span class="dot"></span>Legal</button>
+    <button class="nav-dot" onclick="scrollToPhase('phase7')"><span class="dot"></span>Publicación</button>
+  </div>
+</nav>
+
+<div class="container">
+<div class="phases">
+
+<!-- ─── FASE 1 ─── -->
+<section class="phase phase-1" id="phase1">
+  <div class="phase-header">
+    <div class="phase-number">01</div>
+    <div class="phase-title-block">
+      <div class="phase-label">Fase 1</div>
+      <h2>Research, Validación & Concepto</h2>
+      <p class="phase-desc">Antes de definir la app, valida que hay mercado real. El ASO como herramienta de research te permite encontrar oportunidades concretas — keywords con demanda, competencia débil y usuarios insatisfechos — antes de comprometer tiempo y dinero.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-purple">🔍</div>
+        <div class="step-title">1.0 — ASO Research: validar mercado antes de construir</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Sensor Tower</span>
+          <span class="tool-pill tp-blue">AppFollow</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">El ASO tiene dos momentos de uso totalmente distintos. Este es el primero: usar las mismas herramientas de optimización para hacer inteligencia de mercado <em>antes</em> de construir. Los indie devs más exitosos no eligen categorías por intuición — las eligen por datos. Buscas el cruce entre volumen de búsqueda alto, competencia débil y usuarios insatisfechos con las soluciones actuales.</p>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Qué buscar en Sensor Tower / AppFollow</div>
+            <div class="prompt-text"># 1. VOLUMEN DE KEYWORDS
+Busca términos relacionados con tu idea.
+Objetivo: keywords con "High" o "Medium" volume
+y "Low" o "Medium" difficulty.
+Evita keywords dominadas por apps de empresas grandes
+(Google, Apple, Adobe) — casi imposible rankear ahí.
+
+# 2. ANÁLISIS DE COMPETIDORES
+Para las top 5 apps de tu categoría, revisa:
+- Rating promedio y cantidad de reseñas
+- Fecha de última actualización
+- Estimado de descargas mensuales
+- Revenue estimado
+
+Señales de oportunidad:
+✓ Rating promedio < 4.0 en apps con >1000 reseñas
+✓ Última actualización hace más de 12 meses
+✓ Muchas reseñas mencionando el mismo problema
+
+# 3. MINERÍA DE RESEÑAS (el más valioso)
+Lee las reseñas de 1-2 estrellas de tus competidores.
+Son un mapa exacto de lo que los usuarios quieren
+y no están obteniendo. Cada queja reiterada
+es una feature que puedes construir.
+
+# 4. TENDENCIAS DE CATEGORÍA
+¿La categoría está creciendo o cayendo en descargas?
+¿Hay apps nuevas (< 1 año) con crecimiento acelerado?
+Un competidor nuevo creciendo rápido = el mercado
+está receptivo a nuevas soluciones.</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (analizar oportunidad de mercado) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Actúa como un analista de mercado de apps móviles especializado en el App Store de Apple.
+
+Tengo esta idea de app: [DESCRIBE TU IDEA]
+Categoría objetivo: [CATEGORÍA]
+
+Tengo estos datos de las top apps competidoras:
+[PEGA LOS DATOS QUE RECOPILASTE — ratings, reseñas, fechas de update, etc.]
+
+Estos son los keywords con más volumen que encontré:
+[LISTA DE KEYWORDS CON VOLUMEN Y DIFICULTAD]
+
+Estas son quejas recurrentes en reseñas de competidores:
+[PEGA LAS QUEJAS MÁS REPETIDAS]
+
+Analiza:
+1. ¿Hay una oportunidad real aquí o el mercado está saturado?
+2. ¿Cuál es el "gap" más claro que puedo explotar?
+3. ¿Qué 3 features diferenciadoras debería priorizar basándome en las quejas?
+4. ¿Cuál sería el keyword principal para el que debería optimizar mi app?
+5. ¿Hay un nicho específico dentro de esta categoría con menos competencia?
+6. Estimado realista: ¿cuántas descargas orgánicas mensuales podría esperar si rankeo en el top 5 del keyword principal?</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (encontrar tendencias sin idea previa) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Quiero identificar oportunidades de mercado en el App Store para construir una app indie rentable en los próximos 6 meses.
+
+Mi perfil como developer:
+- Stack: [Swift/SwiftUI / React Native / Flutter]
+- Tiempo disponible: [horas/semana]
+- Presupuesto de marketing: [€0 / bajo / medio]
+- Prefiero apps de [utilidad / productividad / salud / finanzas / otro]
+
+Basándote en tendencias actuales del mercado de apps:
+1. Dame 5 categorías con crecimiento acelerado y baja saturación
+2. Para cada una: qué tipo de app tiene más probabilidad de éxito indie
+3. Cuál tiene mejor balance entre esfuerzo de desarrollo y revenue potencial
+4. Qué señales buscaría en Sensor Tower para confirmar la oportunidad
+5. Ejemplo de una app indie exitosa reciente en cada categoría</div>
+          </div>
+
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://sensortower.com')">
+              <div class="resource-icon" style="background:rgba(124,106,247,0.1)">📡</div>
+              <div><div class="resource-name">Sensor Tower</div><div class="resource-type">Datos de mercado y keywords</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://appfollow.io')">
+              <div class="resource-icon" style="background:rgba(91,164,245,0.1)">📊</div>
+              <div><div class="resource-name">AppFollow</div><div class="resource-type">Reviews y ASO research</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://appfigures.com')">
+              <div class="resource-icon" style="background:rgba(78,205,196,0.1)">📈</div>
+              <div><div class="resource-name">AppFigures</div><div class="resource-type">Tendencias y revenue</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://www.data.ai')">
+              <div class="resource-icon" style="background:rgba(247,163,92,0.1)">🌐</div>
+              <div><div class="resource-name">data.ai</div><div class="resource-type">Market intelligence</div></div>
+            </div>
+          </div>
+
+          <div class="note"><strong>💡 El sweet spot del indie dev:</strong> Keyword con 10k–100k búsquedas mensuales, top 3 apps con rating ≤ 3.8, última actualización hace más de 8 meses, y reseñas repitiendo el mismo problema. Eso es un hueco de mercado concreto, no una suposición.</div>
+
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Analicé keywords relevantes con volumen y dificultad</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Revisé las top 5 apps competidoras en detalle</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Minería de reseñas 1-2 estrellas completada</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Identifiqué gap de mercado concreto y accionable</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Keyword principal definido (informará el nombre de la app)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Validé que la oportunidad justifica construir la app</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-purple">💡</div>
+        <div class="step-title">1.1 — Brief inicial con Claude</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Arranca con una conversación libre con Claude. Describe tu idea en lenguaje natural, sin estructura. Luego usa este prompt para estructurarla formalmente.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Eres un product manager senior con experiencia en apps iOS. Basándote en mi idea, genera un PRD completo con las siguientes secciones:
+
+1. Resumen ejecutivo (1 párrafo)
+2. Problema que resuelve
+3. Usuario objetivo (con perfil demográfico y psicográfico)
+4. Features MVP (mínimo para lanzar)
+5. Features v2 (segunda iteración)
+6. Plataforma y requisitos técnicos (iOS, versión mínima, permisos necesarios)
+7. Modelo de negocio (freemium / pago / suscripción / etc.)
+8. Métricas de éxito (KPIs)
+9. Competidores directos e indirectos
+10. Riesgos y supuestos clave
+
+Mi idea de app: [DESCRIBE TU IDEA AQUÍ]</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Tengo clara la propuesta de valor única (UVP)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Definí el usuario objetivo con precisión</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Listé features MVP vs features futuras</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Documenté el modelo de negocio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-purple">🏷️</div>
+        <div class="step-title">1.2 — Naming y validación del dominio</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-blue">Namecheap</span>
+          <span class="tool-pill tp-blue">EUIPO</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">El nombre es identidad. Genera opciones con Claude, verifica disponibilidad del dominio y busca conflictos de marca antes de comprometerte.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Genera 20 opciones de nombre para una app iOS que [DESCRIPCIÓN BREVE].
+
+Criterios:
+- Máximo 2 palabras o 12 caracteres
+- Memorable, fácil de pronunciar en inglés y español
+- Evita nombres genéricos o difíciles de buscar
+- Que suenen bien como app (ej: Notion, Loom, Figma, Bear)
+
+Para cada nombre incluye:
+- El nombre
+- Dominio .com disponible probable (especula)
+- Por qué funciona para esta app
+- Posibles problemas (marca similar, etc.)</div>
+          </div>
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://namecheap.com')">
+              <div class="resource-icon" style="background:rgba(255,165,0,0.1)">🌐</div>
+              <div><div class="resource-name">Namecheap</div><div class="resource-type">Registro de dominio</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://euipo.europa.eu/eSearch/')">
+              <div class="resource-icon" style="background:rgba(0,100,200,0.1)">™️</div>
+              <div><div class="resource-name">EUIPO Search</div><div class="resource-type">Búsqueda de marca EU</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://tmsearch.uspto.gov')">
+              <div class="resource-icon" style="background:rgba(200,50,50,0.1)">🇺🇸</div>
+              <div><div class="resource-name">USPTO TESS</div><div class="resource-type">Marca USA</div></div>
+            </div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Elegí nombre final</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Compré dominio .com</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Verifiqué conflictos de marca</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-purple">🗺️</div>
+        <div class="step-title">1.3 — User flows y arquitectura de información</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-blue">Whimsical</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Antes de diseñar pantallas, mapea los flujos. Claude puede generar la estructura en texto; luego la pasas a Whimsical o FigJam.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Basándote en este PRD: [PEGA TU PRD]
+
+Genera:
+1. Mapa de todas las pantallas de la app (con jerarquía)
+2. User flow principal (happy path del usuario nuevo)
+3. User flow de usuario recurrente
+4. Estados edge case importantes (empty state, error, loading)
+
+Formato: usa indentación para mostrar la jerarquía. 
+Para los flows usa notación: Pantalla A → [acción] → Pantalla B</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Mapeé todas las pantallas del MVP</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Definí el happy path del usuario</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Documenté estados vacíos y de error</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- ─── FASE 2 ─── -->
+<section class="phase phase-2" id="phase2">
+  <div class="phase-header">
+    <div class="phase-number">02</div>
+    <div class="phase-title-block">
+      <div class="phase-label">Fase 2</div>
+      <h2>Diseño en Figma</h2>
+      <p class="phase-desc">De wireframes a diseño final. Usa Figma Make para acelerar la creación de UI y Claude para generar copy y validar decisiones de diseño.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-blue">🎨</div>
+        <div class="step-title">2.1 — Wireframes con Figma Make</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-blue">Figma Make</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Usa Figma Make (Figma AI) para generar wireframes a partir de tus descripciones. Trabaja pantalla por pantalla, empezando por las más críticas del MVP.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Figma Make <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Create a wireframe for an iOS app screen: [NOMBRE DE PANTALLA]
+
+Context:
+- App: [NOMBRE Y DESCRIPCIÓN BREVE]
+- User goal on this screen: [QUÉ QUIERE LOGRAR EL USUARIO]
+- Key elements needed: [LISTA DE COMPONENTES]
+- iOS patterns to follow: [navigation bar / tab bar / sheet / etc.]
+
+Style: Low-fidelity wireframe, clean iOS layout, 390x844px (iPhone 14 Pro)</div>
+          </div>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (para revisar diseño) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Revisa este wireframe de iOS desde una perspectiva de UX. 
+[ADJUNTA CAPTURA DEL WIREFRAME]
+
+Evalúa:
+1. ¿Sigue las Human Interface Guidelines de Apple?
+2. ¿El layout facilita el objetivo del usuario?
+3. ¿Hay elementos que generen fricción o confusión?
+4. ¿El flujo de navegación es intuitivo?
+5. Sugerencias específicas de mejora (con alternativas concretas)</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Wireframes de todas las pantallas MVP</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Revisión UX completada</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Flujo de navegación validado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-blue">✨</div>
+        <div class="step-title">2.2 — Sistema de diseño y visual identity</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-blue">Figma</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Define el design system antes de hacer high-fidelity. Incluye paleta de color, tipografía, espaciado y componentes base.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Crea un design system completo para una app iOS llamada [NOMBRE].
+
+Contexto:
+- Tipo de app: [CATEGORÍA]
+- Audiencia: [PERFIL DE USUARIO]
+- Personalidad de marca: [3-5 adjetivos, ej: "minimal, confiable, moderna"]
+- Referentes visuales: [apps que admiras como referencia]
+
+Genera:
+1. Paleta de colores (primario, secundario, semánticos, neutrales) con hex codes
+2. Tipografía (SF Pro es base iOS, pero ¿qué variant y sizes?)
+3. Espaciado y grid (8pt grid recomendado para iOS)
+4. Corner radius tokens
+5. Componentes prioritarios a crear en Figma
+6. Dark mode considerations
+7. Accessibility notes (contraste mínimo WCAG AA)</div>
+          </div>
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://developer.apple.com/design/resources/')">
+              <div class="resource-icon" style="background:rgba(0,0,0,0.3)">🍎</div>
+              <div><div class="resource-name">Apple Design Resources</div><div class="resource-type">Templates oficiales iOS</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://www.figma.com/community/file/1248375255495415511')">
+              <div class="resource-icon" style="background:rgba(162,97,255,0.1)">📐</div>
+              <div><div class="resource-name">iOS 17 UI Kit</div><div class="resource-type">Figma Community</div></div>
+            </div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Paleta de colores definida</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Tipografía y sizes definidos</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Componentes base en Figma</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Dark mode considerado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-blue">📱</div>
+        <div class="step-title">2.3 — Diseño high-fidelity y prototipo</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-blue">Figma Make</span>
+          <span class="tool-pill tp-teal">Maze</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Aplica el design system a los wireframes para crear el diseño final. Crea un prototipo navegable en Figma y valida con usuarios reales si es posible.</p>
+          <div class="note"><strong>💡 Tip:</strong> Usa Maze o Useberry para hacer user testing rápido del prototipo de Figma antes de ir a desarrollo. 5 usuarios encuentran ~85% de los problemas de usabilidad.</div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Todas las pantallas en alta fidelidad</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Prototipo navegable creado en Figma</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>User testing con al menos 3 personas</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Iteraciones incorporadas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- ─── FASE 3 ─── -->
+<section class="phase phase-3" id="phase3">
+  <div class="phase-header">
+    <div class="phase-number">03</div>
+    <div class="phase-title-block">
+      <div class="phase-label">Fase 3</div>
+      <h2>Spec-Driven Development & Código</h2>
+      <p class="phase-desc">Antes de escribir código, construye una especificación formal. GitHub Spec Kit + Claude Code convierte tu diseño en implementación real de manera consistente y sin "vibe coding".</p>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-teal">📐</div>
+        <div class="step-title">3.1 — Qué es GitHub Spec Kit y cuándo usarlo</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-teal">Spec Kit</span>
+          <span class="tool-pill tp-purple">Claude Code</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Spec Kit es un toolkit open source de GitHub para hacer Spec-Driven Development (SDD). No es una herramienta de diseño — opera a nivel de código. Su función es eliminar el "vibe coding": en lugar de tirarle prompts vagos a la IA y ver qué sale, primero defines una especificación formal y luego la IA trabaja desde ahí de manera consistente.</p>
+
+          <div class="note" style="margin-bottom:14px"><strong>📍 Dónde entra en tu pipeline:</strong><br>
+          PRD (Claude) → Diseño (Figma) → <strong>Spec Kit → Claude Code / Cursor</strong> → Xcode → App Store<br><br>
+          Spec Kit opera entre el diseño terminado y el código. Reemplaza el paso manual de "ahora le explico a la IA cómo construirlo".</div>
+
+          <p class="step-desc">El flujo tiene 4 fases, cada una produce un archivo Markdown que se guarda en tu repo:</p>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Flujo de comandos — Spec Kit</div>
+            <div class="prompt-text"># 1. SPECIFY — qué debe hacer la app y por qué
+/speckit.specify
+→ Produce: spec.md (goals, constraints, user needs)
+
+# 2. CLARIFY — la IA hace preguntas para llenar huecos
+/speckit.clarify
+→ Produce: spec.md actualizado con aclaraciones
+
+# 3. PLAN — decisiones técnicas
+/speckit.plan
+→ Produce: plan.md (arquitectura, librerías, data flow)
+
+# 4. TASKS — trabajo dividido en piezas ejecutables
+/speckit.tasks
+→ Produce: carpeta tasks/ con archivos por feature
+
+# 5. IMPLEMENT — la IA implementa tarea por tarea
+/speckit.implement</div>
+          </div>
+
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://github.com/github/spec-kit')">
+              <div class="resource-icon" style="background:rgba(78,205,196,0.1)">⚙️</div>
+              <div><div class="resource-name">github/spec-kit</div><div class="resource-type">Repositorio oficial</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://blog.logrocket.com/github-spec-kit/')">
+              <div class="resource-icon" style="background:rgba(91,164,245,0.1)">📖</div>
+              <div><div class="resource-name">Tutorial LogRocket</div><div class="resource-type">Guía paso a paso</div></div>
+            </div>
+          </div>
+
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Spec Kit instalado (npm install -g @github/specify)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Proyecto inicializado con: specify init</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Agente configurado (Claude Code, Cursor, o Copilot)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-teal">📋</div>
+        <div class="step-title">3.2 — Constitution + Specify: la base del proyecto</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-teal">Spec Kit</span>
+          <span class="tool-pill tp-purple">Claude Code</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Antes de especificar features, defines la "constitución" del proyecto: reglas no negociables que la IA debe respetar en cada decisión. Para iOS en SwiftUI, esto incluye tu stack, patrones de arquitectura y convenciones de código.</p>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → /speckit.constitution <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Fill the constitution with these principles:
+
+This is an iOS app built with SwiftUI targeting iOS 17+.
+
+Architecture:
+- MVVM with Swift Concurrency (async/await, no Combine)
+- No third-party dependencies unless explicitly approved
+- All network calls through a dedicated service layer
+
+Code standards:
+- English for all code, comments, and variable names
+- Spanish only for user-facing copy and App Store metadata
+- Every View must have a SwiftUI Preview
+- All states handled: loading, success, empty, error
+
+Testing:
+- Unit tests for all business logic (XCTest)
+- UI tests for critical user flows (XCUITest)
+- given/when/then naming convention
+
+Apple compliance:
+- Follow Human Interface Guidelines strictly
+- Support both light and dark mode
+- VoiceOver accessibility labels on interactive elements
+- No private APIs or workarounds that risk App Store rejection</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → /speckit.specify <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">/speckit.specify
+
+I want to build an iOS app called [NOMBRE].
+
+[PEGA AQUÍ TU PRD O DESCRIPCIÓN DETALLADA DE LA FASE 1]
+
+Key user flows:
+1. [FLUJO PRINCIPAL]
+2. [FLUJO SECUNDARIO]
+
+The design has been completed in Figma. 
+Main screens: [lista tus pantallas del user flow de Fase 1]
+
+Out of scope for v1.0:
+- [Feature que dejas para después]
+- [Otra feature futura]</div>
+          </div>
+
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>constitution.md creado y validado</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>spec.md generado con /speckit.specify</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Ambigüedades resueltas con /speckit.clarify</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-teal">🤖</div>
+        <div class="step-title">3.3 — Plan, Tasks e implementación con Claude Code</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-teal">Spec Kit</span>
+          <span class="tool-pill tp-purple">Claude Code</span>
+          <span class="tool-pill tp-blue">Xcode</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Con la spec validada, generas el plan técnico y lo divides en tasks. Claude Code ejecuta cada task de manera aislada — lo que significa menos errores y más fácil de revisar.</p>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → /speckit.plan <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">/speckit.plan
+
+We are building this using:
+- SwiftUI + Swift Concurrency
+- MVVM architecture  
+- [Tu backend: Supabase / Firebase / REST API propio]
+- [SPM packages que usarás, ej: SDWebImageSwiftUI para imágenes]
+
+The frontend must match the Figma designs exactly.
+Do not add features or complexity beyond what's in spec.md.
+Flag anything that seems over-engineered before implementing it.</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → /speckit.tasks <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">/speckit.tasks
+
+Break the plan into tasks following these rules:
+- Each task should be completable in one Claude Code session
+- Order tasks by dependency (models → services → ViewModels → Views)
+- Mark which tasks can run in parallel
+- Each task must include: acceptance criteria and test requirements</div>
+          </div>
+
+          <div class="note"><strong>💡 Pro tip:</strong> Antes de implementar, pídele a Claude Code que revise el plan buscando over-engineering. Spec Kit tiende a ser muy literal — si algo parece innecesariamente complejo para un MVP, es mejor simplificarlo antes de generar código.</div>
+
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>plan.md generado y revisado</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Tasks divididas en piezas manejables</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Primer feature implementado task por task</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Código compila sin warnings en Xcode</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-teal">🧪</div>
+        <div class="step-title">3.4 — Testing y QA con Claude</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-blue">XCTest</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Genera tests automáticamente con Claude para cada módulo implementado. Un buen coverage antes de lanzar reduce crashes y rechazos de Apple.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Generate tests for this Swift code:
+[PASTE CODE HERE]
+
+Include:
+1. Unit tests for all business logic (XCTest)
+2. Edge cases and error states
+3. UI tests for the primary user flow (XCUITest)
+4. Required mock objects
+
+Use given/when/then naming convention.
+Prioritize tests that would catch critical user-facing bugs.</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Unit tests para lógica de negocio</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>UI tests para flujo crítico</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Probado en múltiples device sizes (SE, 14, 14 Pro Max)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>0 crashes en TestFlight beta</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- ─── FASE 4 ─── -->
+<section class="phase phase-4" id="phase4">
+  <div class="phase-header">
+    <div class="phase-number">04</div>
+    <div class="phase-title-block">
+      <div class="phase-label">Fase 4</div>
+      <h2>Analytics & Métricas</h2>
+      <p class="phase-desc">Instrumenta tu app antes de lanzar. Sin datos no puedes mejorar: comportamiento de usuarios, retención, revenue y crashes — todo configurado desde el día 1.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-amber">📊</div>
+        <div class="step-title">4.1 — Stack de analytics recomendado</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-amber">Mixpanel</span>
+          <span class="tool-pill tp-green">RevenueCat</span>
+          <span class="tool-pill tp-red">Crashlytics</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Hay tres capas de datos que necesitas cubrir con herramientas distintas. Ninguna lo hace todo bien sola.</p>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Las 3 capas de analytics en iOS</div>
+            <div class="prompt-text"># CAPA 1 — Comportamiento (qué hace el usuario)
+→ Mixpanel o Amplitude
+   Qué trackeas: pantallas visitadas, botones tocados,
+   flujos completados, abandonos, tiempo en pantalla.
+   Gratis hasta: 20M eventos/mes (Mixpanel)
+
+# CAPA 2 — Revenue y suscripciones
+→ RevenueCat
+   Qué trackeas: MRR, churn, LTV, conversión trial→pago,
+   cancelaciones, reactivaciones.
+   Gratis hasta: $2,500 MRR
+   Bonus: se integra con Mixpanel y envía eventos de
+   compra automáticamente → todo unificado.
+
+# CAPA 3 — Crashes y performance
+→ Firebase Crashlytics
+   Qué trackeas: crashes con stack trace, dispositivos
+   afectados, versiones problemáticas.
+   Costo: gratuito</div>
+          </div>
+
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://mixpanel.com')">
+              <div class="resource-icon" style="background:rgba(124,106,247,0.1)">📈</div>
+              <div><div class="resource-name">Mixpanel</div><div class="resource-type">Product analytics</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://revenuecat.com')">
+              <div class="resource-icon" style="background:rgba(247,163,92,0.1)">💰</div>
+              <div><div class="resource-name">RevenueCat</div><div class="resource-type">Revenue & suscripciones</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://firebase.google.com/products/crashlytics')">
+              <div class="resource-icon" style="background:rgba(232,83,83,0.1)">🔥</div>
+              <div><div class="resource-name">Crashlytics</div><div class="resource-type">Crash reporting</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://amplitude.com')">
+              <div class="resource-icon" style="background:rgba(91,164,245,0.1)">🔬</div>
+              <div><div class="resource-name">Amplitude</div><div class="resource-type">Alternativa a Mixpanel</div></div>
+            </div>
+          </div>
+
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Cuentas creadas en Mixpanel, RevenueCat y Crashlytics</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>SDKs agregados via Swift Package Manager</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>RevenueCat conectado con App Store Connect</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>RevenueCat configurado para enviar eventos a Mixpanel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-amber">⚡</div>
+        <div class="step-title">4.2 — Plan de eventos: qué trackear y cómo</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-amber">Mixpanel</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">El error más común es trackear todo sin saber por qué, o no trackear lo que importa. Antes de escribir una línea de código de analytics, define tu tracking plan: qué eventos, qué propiedades, qué preguntas quieres poder responder.</p>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (genera el tracking plan) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Eres un product analyst senior especializado en apps móviles iOS.
+
+Mi app se llama [NOMBRE] y es [DESCRIPCIÓN BREVE].
+Modelo de negocio: [freemium / suscripción / pago único]
+Pantallas principales: [lista tus pantallas del user flow]
+
+Genera un tracking plan completo para Mixpanel con:
+
+1. EVENTOS DE ONBOARDING
+   - Qué evento en cada paso clave
+   - Propiedades a incluir (ej: tiempo transcurrido, paso actual)
+
+2. EVENTOS DE FEATURES CORE
+   - Un evento por acción significativa del usuario
+   - Propiedades que permitan segmentar después
+
+3. EVENTOS DE MONETIZACIÓN
+   - Paywall visto, trial iniciado, conversión, cancelación
+   - (RevenueCat enviará los eventos de compra real automáticamente)
+
+4. EVENTOS DE RETENCIÓN
+   - Qué indica que el usuario encontró valor (el "aha moment")
+   - Cómo detectar usuarios en riesgo de churn
+
+5. SUPER PROPERTIES
+   - Propiedades globales a enviar con cada evento
+   - Ej: plan del usuario, días desde registro, versión de app
+
+Formato de nombres: snake_case, verbo_objeto (ej: "completed_onboarding", "viewed_paywall")</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Ejemplo de implementación en Swift <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">// Analytics service wrapper — keeps Mixpanel calls centralized
+// This way if you switch providers, you change one file
+
+import Mixpanel
+
+struct Analytics {
+    static func track(_ event: Event, properties: [String: Any] = [:]) {
+        Mixpanel.mainInstance().track(event: event.rawValue,
+                                      properties: properties)
+    }
+
+    static func identify(userId: String, traits: [String: Any] = [:]) {
+        Mixpanel.mainInstance().identify(distinctId: userId)
+        Mixpanel.mainInstance().people.set(properties: traits)
+    }
+
+    static func setSuperProperties(_ props: [String: Any]) {
+        Mixpanel.mainInstance().registerSuperProperties(props)
+    }
+}
+
+// Define all events in one enum — no magic strings
+enum Event: String {
+    case completedOnboarding   = "completed_onboarding"
+    case viewedPaywall         = "viewed_paywall"
+    case startedTrial          = "started_trial"
+    case usedCoreFeature       = "used_core_feature"
+    // add yours here
+}
+
+// Usage in a View or ViewModel:
+Analytics.track(.completedOnboarding, properties: [
+    "steps_skipped": 0,
+    "duration_seconds": 42
+])</div>
+          </div>
+
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Tracking plan documentado antes de codear</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>AnalyticsService wrapper creado en el proyecto</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Enum de eventos definido (sin magic strings)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Super properties configuradas al iniciar sesión</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-amber">📉</div>
+        <div class="step-title">4.3 — Retención: medir y mejorar con Claude</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-amber">Mixpanel</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Retención es la métrica más importante de cualquier app. Mide qué % de usuarios que se registraron el día 1 siguen usando la app en el día 7, 14 y 30. Una buena retención D30 para apps de consumo es 20–25%.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (analizar datos de retención) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Analiza estos datos de retención de mi app iOS [NOMBRE]:
+
+Cohorte semana [FECHA]:
+- D1: [X]%
+- D7: [X]%
+- D14: [X]%
+- D30: [X]%
+
+Funnel de onboarding:
+- App abierta: 100%
+- Paso 1 completado: [X]%
+- Paso 2 completado: [X]%
+- Registro completado: [X]%
+- Primera acción core: [X]%
+
+Dime:
+1. Cómo se comparan estos números con benchmarks de la industria para [CATEGORÍA DE APP]
+2. Dónde está el mayor drop-off y qué podría estar causándolo
+3. 3 experimentos concretos para mejorar retención D7
+4. Qué evento podría ser el "aha moment" que predice retención
+5. Qué segmento de usuarios debería analizar primero</div>
+          </div>
+          <div class="note"><strong>💡 Benchmarks de referencia:</strong> Retención D1 buena = 40%+, D7 = 20%+, D30 = 10%+. Si tu D1 es menor a 25%, el problema es el onboarding. Si D7 es bajo pero D1 es bueno, el problema es encontrar valor en los primeros días.</div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Cohort analysis configurado en Mixpanel</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Funnel de onboarding mapeado y trackeado</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>"Aha moment" identificado y medido</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Dashboard semanal de métricas clave creado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- ─── FASE 5 ─── -->
+<section class="phase phase-5" id="phase5">
+  <div class="phase-header">
+    <div class="phase-number">05</div>
+    <div class="phase-title-block">
+      <div class="phase-label">Fase 5</div>
+      <h2>Assets, Ícono y App Store</h2>
+      <p class="phase-desc">Crea todos los assets visuales necesarios para el lanzamiento: ícono, screenshots, preview video y metadata del App Store.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-amber">🎯</div>
+        <div class="step-title">5.1 — Ícono de la app</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-blue">Figma</span>
+          <span class="tool-pill tp-amber">MidJourney</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">El ícono es el primer punto de contacto. Debe ser reconocible a 29x29px y memorable. Apple tiene reglas estrictas sobre lo que acepta.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (brief para diseño de ícono) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Genera un brief completo para diseñar el ícono de una app iOS llamada [NOMBRE]:
+
+1. Concepto central (qué debe comunicar visualmente)
+2. Estilo recomendado (flat, skeuomorphic, abstracto, etc.)
+3. Paleta de colores sugerida y justificación
+4. 5 conceptos alternativos de ícono con descripción
+5. Lo que funciona bien en el App Store para esta categoría
+6. Errores comunes a evitar
+7. Cómo se verá en fondos claros y oscuros
+
+Restricciones Apple: Sin texto, sin UI screenshots, compatible con rounded corners automáticos, funcionar a 1024x1024px y 29x29px</div>
+          </div>
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://appicon.co')">
+              <div class="resource-icon" style="background:rgba(247,163,92,0.1)">📦</div>
+              <div><div class="resource-name">AppIcon.co</div><div class="resource-type">Generador de tamaños</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://developer.apple.com/design/human-interface-guidelines/app-icons')">
+              <div class="resource-icon" style="background:rgba(0,0,0,0.3)">🍎</div>
+              <div><div class="resource-name">HIG: App Icons</div><div class="resource-type">Guía oficial Apple</div></div>
+            </div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Ícono diseñado a 1024×1024px</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Todos los tamaños generados (29px a 1024px)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Funciona en light y dark mode</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-amber">📸</div>
+        <div class="step-title">5.2 — Screenshots y previews del App Store</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-blue">Figma</span>
+          <span class="tool-pill tp-amber">Rottenwood</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Los screenshots son tu mejor herramienta de conversión. El primero debe comunicar el valor de la app en 3 segundos. Apple requiere screenshots para iPhone 6.5", 6.7" y iPad.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (copy para screenshots) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Genera el copy para 6 screenshots del App Store para [NOMBRE DE LA APP].
+
+La app: [DESCRIPCIÓN]
+Usuario objetivo: [PERFIL]
+
+Para cada screenshot necesito:
+- Headline (máx. 30 caracteres)
+- Subheadline (máx. 60 caracteres)  
+- Qué pantalla/feature mostrar
+- Por qué ese orden y esa pantalla
+
+Reglas:
+- Screenshot 1 = valor principal (por qué descargar)
+- Screenshots 2-4 = features clave
+- Screenshot 5 = social proof o caso de uso
+- Screenshot 6 = CTA o diferenciador
+
+Tono: [describe el tono de tu marca]</div>
+          </div>
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://rottenwood.com')">
+              <div class="resource-icon" style="background:rgba(247,163,92,0.1)">🖼️</div>
+              <div><div class="resource-name">Rottenwood</div><div class="resource-type">Templates de screenshots</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://www.screenshotcreator.com')">
+              <div class="resource-icon" style="background:rgba(91,164,245,0.1)">📱</div>
+              <div><div class="resource-name">Screenshot Creator</div><div class="resource-type">Screenshots con device frames</div></div>
+            </div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>6 screenshots para iPhone 6.7"</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Screenshots para iPhone 6.5"</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Screenshots para iPad (si aplica)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Preview video (opcional pero recomendado)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-amber">📝</div>
+        <div class="step-title">5.3 — ASO de lanzamiento y optimización continua</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-amber">AppFollow</span>
+          <span class="tool-pill tp-teal">Sensor Tower</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Este es el segundo momento del ASO — ya no es research, es optimización. Usas lo que aprendiste en el paso 1.0 (keywords validados, gaps de competidores) para construir el listing perfecto. Y después del lanzamiento, iteras cada 4–6 semanas basándote en datos reales de conversión.</p>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (metadata completa de lanzamiento) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Eres un especialista en ASO para el App Store de Apple.
+
+App: [NOMBRE]
+Categoría: [CATEGORÍA PRINCIPAL Y SECUNDARIA]
+Descripción en 1 línea: [TU DESCRIPCIÓN]
+Competidores principales: [LISTA DE APPS SIMILARES]
+
+Del research de ASO (paso 1.0) tengo estos datos:
+- Keyword principal validado: [KEYWORD CON VOLUMEN]
+- Keywords secundarios: [LISTA]
+- Principales quejas de la competencia: [LISTA]
+- Mi diferenciador principal: [QUÉ HACES MEJOR]
+
+Genera:
+1. App Name (30 caracteres máx.)
+   — incluye el keyword principal, suena natural
+2. Subtitle (30 caracteres máx.)
+   — segundo campo más indexado, keywords secundarios
+3. Promotional Text (170 caracteres, no indexado)
+   — para anunciar novedades post-lanzamiento
+4. Description completa (4000 caracteres máx.):
+   - Primer párrafo: hook directo al pain point del usuario
+   - Features con los verbos que usa el usuario, no jerga técnica
+   - Casos de uso concretos (quién + qué + resultado)
+   - CTA final claro
+5. Keywords field (100 caracteres exactos)
+   — sin repetir palabras del nombre o subtítulo
+   — sin espacios entre comas, solo comas como separador
+6. What's New para v1.0
+
+Idioma: español e inglés (versiones separadas)</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (iteración post-lanzamiento) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Han pasado [X semanas] desde el lanzamiento de [APP].
+
+Datos actuales:
+- Impresiones en búsqueda: [N]
+- Conversion rate producto (views → descargas): [X]%
+- Conversion rate búsqueda: [X]%
+- Keywords en los que rankeo actualmente: [LISTA]
+- Keywords objetivo donde aún no rankeo: [LISTA]
+- Reseñas recientes más comunes: [RESUMEN]
+
+Mis screenshots actuales muestran: [DESCRIPCIÓN BREVE]
+
+Analiza y recomienda:
+1. ¿Dónde está la mayor oportunidad de mejora — keywords, screenshots o descripción?
+2. ¿Qué keywords debería añadir o eliminar del campo keywords?
+3. ¿Hay algún término que aparezca en mis reseñas que debería incorporar al metadata?
+4. ¿Qué debería cambiar en el primer screenshot para mejorar conversión?
+5. ¿Tiene sentido hacer A/B test de screenshots ahora? ¿Con qué variante empezaría?</div>
+          </div>
+
+          <div class="note"><strong>🔄 El loop de ASO post-lanzamiento:</strong> Revisa métricas cada 4–6 semanas. Cambia una sola variable por iteración (solo keywords, o solo screenshots) para saber qué movió la aguja. Apple tarda ~7 días en indexar cambios de metadata.</div>
+
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://appfollow.io')">
+              <div class="resource-icon" style="background:rgba(91,164,245,0.1)">📊</div>
+              <div><div class="resource-name">AppFollow</div><div class="resource-type">ASO & review management</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://sensortower.com')">
+              <div class="resource-icon" style="background:rgba(124,106,247,0.1)">📡</div>
+              <div><div class="resource-name">Sensor Tower</div><div class="resource-type">Keyword tracking</div></div>
+            </div>
+          </div>
+
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Nombre y subtítulo con keywords validados en 1.0</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Keywords field exactamente 100 caracteres</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Descripción en español e inglés</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Categorías seleccionadas (principal + secundaria)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Primera iteración de ASO agendada (4 semanas post-lanzamiento)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+<!-- ─── FASE 6 ─── -->
+<section class="phase phase-6" id="phase6">
+  <div class="phase-header">
+    <div class="phase-number">06</div>
+    <div class="phase-title-block">
+      <div class="phase-label">Fase 6</div>
+      <h2>Documentos Legales</h2>
+      <p class="phase-desc">Apple requiere Privacy Policy y ToS para apps en el store. Genera documentos sólidos con Claude y valídalos con un abogado si manejas datos sensibles.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-pink">🔒</div>
+        <div class="step-title">6.1 — Privacy Policy (obligatoria)</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-pink">iubenda</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Apple rechaza apps sin Privacy Policy si recopilan cualquier dato del usuario. También es requerida por GDPR (UE) y CCPA (California).</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Genera una Privacy Policy completa y conforme a Apple App Store, GDPR y CCPA para:
+
+App: [NOMBRE]
+Empresa/Desarrollador: [TU NOMBRE O EMPRESA]
+País de operación: [PAÍS]
+URL donde se publicará: [URL]
+
+Datos que recopila la app:
+- [Lista qué datos recopilas: email, nombre, ubicación, fotos, etc.]
+- [Datos de uso/analytics: ¿usas Firebase, Mixpanel, etc.?]
+- [Datos de pago: ¿usas StoreKit/In-App Purchase?]
+- [Datos de terceros: ¿integras con redes sociales, etc.?]
+
+Incluye secciones:
+1. Qué datos recopilamos y por qué
+2. Cómo usamos los datos
+3. Con quién compartimos datos
+4. Retención de datos
+5. Derechos del usuario (GDPR: acceso, eliminación, portabilidad)
+6. Seguridad
+7. Menores (COPPA si aplica)
+8. Cambios a esta política
+9. Contacto
+
+Idioma: español (y versión en inglés)</div>
+          </div>
+          <div class="resources">
+            <div class="resource" onclick="window.open('https://iubenda.com')">
+              <div class="resource-icon" style="background:rgba(232,96,154,0.1)">⚖️</div>
+              <div><div class="resource-name">iubenda</div><div class="resource-type">Generador legal profesional</div></div>
+            </div>
+            <div class="resource" onclick="window.open('https://www.termsfeed.com')">
+              <div class="resource-icon" style="background:rgba(91,164,245,0.1)">📄</div>
+              <div><div class="resource-name">TermsFeed</div><div class="resource-type">Privacy Policy generator</div></div>
+            </div>
+          </div>
+          <div class="note"><strong>⚠️ Importante:</strong> Claude puede generar un borrador sólido, pero para apps con datos de salud, financieros o de menores, consulta un abogado especializado en privacidad digital.</div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Privacy Policy redactada</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Publicada en URL accesible</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>URL ingresada en App Store Connect</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-pink">📜</div>
+        <div class="step-title">6.2 — Terms of Service y EULA</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Los ToS definen las reglas de uso de tu app. El EULA (End User License Agreement) es especialmente relevante si tienes in-app purchases o suscripciones.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Genera Terms of Service completos para la app [NOMBRE]:
+
+Contexto:
+- Tipo de app: [descripción]
+- Modelo de negocio: [free / freemium / suscripción / pago único]
+- Tiene in-app purchases: [sí/no - describe qué]
+- Permite contenido generado por usuarios: [sí/no]
+- Tiene funciones sociales o comunidad: [sí/no]
+
+Incluye:
+1. Aceptación de términos
+2. Descripción del servicio
+3. Cuentas de usuario (si aplica)
+4. Contenido del usuario y licencias (si aplica)
+5. Compras y reembolsos (política de Apple + tu política)
+6. Conducta prohibida
+7. Propiedad intelectual
+8. Limitación de responsabilidad
+9. Ley aplicable y jurisdicción
+10. Contacto y disputas
+
+También incluye el texto de EULA estándar de Apple adaptado a mi app.</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Terms of Service redactados</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>EULA personalizado (si hay compras)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Documentos publicados y enlazados en la app</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-pink">🏪</div>
+        <div class="step-title">6.3 — Empresa y configuración fiscal</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-pink">App Store Connect</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Si vas a monetizar, necesitas configurar tu información bancaria y fiscal en App Store Connect. Apple retiene un 30% de cada transacción.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (preguntas fiscales) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Soy desarrollador indie de apps iOS en [TU PAÍS]. Quiero publicar una app con suscripciones.
+
+Explícame:
+1. Qué entidad legal me conviene crear (empresa vs. autónomo) para apps en el App Store
+2. Implicaciones del programa de Apple (30%/15% comisión)
+3. Cómo funciona el Small Business Program de Apple y si califico
+4. Qué formularios fiscales necesito completar en App Store Connect
+5. Cómo gestionar el IVA/VAT para ventas internacionales
+6. Qué necesito saber sobre el tratado fiscal US-[MI PAÍS]
+
+Nota: Esto es para orientación general, después consultaré con un contador.</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Cuenta de Apple Developer ($99/año) activa</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Información bancaria en App Store Connect</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Formularios fiscales completados</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Contratos de pagos firmados en App Store Connect</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="phase-divider"></div>
+
+
+
+<div class="phase-divider"></div>
+
+<!-- ─── FASE 6 ─── -->
+<section class="phase phase-7" id="phase7">
+  <div class="phase-header">
+    <div class="phase-number">07</div>
+    <div class="phase-title-block">
+      <div class="phase-label">Fase 7</div>
+      <h2>Publicación y Lanzamiento</h2>
+      <p class="phase-desc">El último tramo: preparar el build, pasar el review de Apple, y ejecutar el lanzamiento. La preparación reduce el tiempo de review cycle.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-purple">🚀</div>
+        <div class="step-title">7.1 — Preparación del build y TestFlight</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-teal">Xcode</span>
+          <span class="tool-pill tp-blue">TestFlight</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Antes de submitear a Apple, publica en TestFlight para beta testing. Apple típicamente hace review en 24-48h para el App Store, pero los rechazos pueden retrasar semanas.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (checklist pre-submission) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Soy el desarrollador de [NOMBRE DE APP], una app iOS de [CATEGORÍA].
+
+Genera un checklist exhaustivo pre-submission para el App Store que cubra:
+
+1. Técnico: crashes, memory leaks, performance
+2. Contenido: que no viole las App Store Guidelines (sección 2.x, 3.x, 4.x, 5.x)
+3. Privacidad: App Privacy labels (qué declarar en App Store Connect)
+4. In-app purchases: si tengo suscripciones, qué revisar
+5. UX: elementos que Apple rechaza frecuentemente
+6. Permissions: cómo justificar cada permiso que pido
+7. Metadatos: qué no poner en el nombre/descripción
+
+Para cada punto, incluye el número de guideline de Apple que lo regula.</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>0 crashes en Xcode Organizer</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>App Privacy labels completados</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>TestFlight con 10+ beta testers</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Feedback de beta incorporado</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Build subido a App Store Connect</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-purple">✅</div>
+        <div class="step-title">7.2 — Submission y Apple Review</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-blue">App Store Connect</span>
+          <span class="tool-pill tp-purple">Claude</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">Si Apple rechaza tu app, Claude puede ayudarte a redactar la respuesta al reviewer. La mayoría de rechazos son apelables con la justificación correcta.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (apelar un rechazo) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Apple rechazó mi app con este mensaje:
+[PEGA EL MENSAJE DE RECHAZO]
+
+Mi app es [NOMBRE], que [DESCRIPCIÓN BREVE].
+
+Ayúdame a:
+1. Entender exactamente qué violación alegan
+2. Determinar si el rechazo es válido o apelable
+3. Si es apelable: redactar la respuesta al reviewer con argumentación técnica y de negocio
+4. Si necesito cambios: indicar los mínimos necesarios para aprobar
+5. Cómo evitar este problema en futuras versiones
+
+La respuesta al reviewer debe ser profesional, específica, y citar las guidelines relevantes.</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>App Store Connect listing completo</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Review notes agregadas (credenciales de demo si aplica)</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>App submitted for review</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>¡App aprobada y live en el App Store! 🎉</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step>
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-icon si-purple">📣</div>
+        <div class="step-title">7.3 — Estrategia de lanzamiento</div>
+        <div class="step-tools">
+          <span class="tool-pill tp-purple">Claude</span>
+          <span class="tool-pill tp-pink">Product Hunt</span>
+          <span class="tool-pill tp-amber">X / Twitter</span>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-body-inner">
+          <p class="step-desc">El lanzamiento no termina cuando Apple aprueba. El día 1 en el App Store es crucial para el algoritmo de búsqueda orgánica.</p>
+          <div class="prompt-block">
+            <div class="prompt-label">Prompt → Claude (plan de lanzamiento) <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button></div>
+            <div class="prompt-text">Mi app [NOMBRE] acaba de ser aprobada en el App Store. 
+
+Genera un plan de lanzamiento para las próximas 2 semanas:
+
+App: [descripción]
+Audiencia: [perfil]
+Presupuesto de marketing: [€0 / bajo / medio]
+Canales disponibles: [lista tus redes, comunidades, contactos]
+
+Plan debe incluir:
+1. Semana -1 (pre-lanzamiento): generar expectativa
+2. Día de lanzamiento: acciones específicas hora por hora
+3. Semana +1: mantener momentum
+4. Cómo optimizar el lanzamiento en Product Hunt
+5. Comunidades relevantes donde compartir (sin hacer spam)
+6. Template de email/DM para early adopters
+7. Cómo conseguir las primeras reseñas de 5 estrellas legítimamente</div>
+          </div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Landing page del producto creada</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Lista de espera con early adopters</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Product Hunt preparado</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Primeras 10 reseñas obtenidas</div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="checkmark"></div>Analytics configurado (Firebase / Mixpanel)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>Guía generada con Claude · Para uso en producción, adapta los prompts a tu contexto específico<br>
+    <span style="color:#5b5573;font-size:12px;">Las herramientas mencionadas pueden cambiar — verifica pricing y disponibilidad antes de usarlas</span></p>
+  </div>
+</footer>
+
+<script>
+  let totalChecks = 0;
+  let doneChecks = 0;
+
+  function toggleStep(header) {
+    const step = header.parentElement;
+    step.classList.toggle('open');
+  }
+
+  function toggleCheck(item) {
+    item.classList.toggle('done');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('.check-item');
+    const done = document.querySelectorAll('.check-item.done');
+    const pct = all.length ? Math.round((done.length / all.length) * 100) : 0;
+    document.getElementById('globalProgress').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = done.length + ' de ' + all.length + ' tareas completadas';
+  }
+
+  function copyPrompt(btn) {
+    const text = btn.closest('.prompt-block').querySelector('.prompt-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = orig, 1500);
+    });
+  }
+
+  function scrollToPhase(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Highlight active nav dot on scroll
+  const phases = ['phase1','phase2','phase3','phase4','phase5','phase6','phase7'];
+  const navDots = document.querySelectorAll('.nav-dot');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = phases.indexOf(entry.target.id);
+        if (idx >= 0) {
+          navDots.forEach(d => d.classList.remove('active'));
+          navDots[idx].classList.add('active');
+        }
+      }
+    });
+  }, { threshold: 0.3 });
+
+  phases.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+
+  updateProgress();
+</script>
+
+</body>
+</html>
